@@ -12,8 +12,6 @@ use Page;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Forms\CheckboxField;
-use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\EmailField;
 use SilverStripe\Forms\FieldList;
@@ -24,12 +22,10 @@ use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
 use SilverStripe\Forms\GridField\GridFieldConfig_RelationEditor;
 use SilverStripe\Forms\HiddenField;
-use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Forms\TabSet;
-use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DB;
 use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\Security\Group;
@@ -307,6 +303,7 @@ class CampaignMonitorSignupPage extends Page
 
         $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
         $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
+
         $fields->addFieldsToTab(
             'Root.SubscriptionFeedback',
             [
@@ -415,6 +412,7 @@ class CampaignMonitorSignupPage extends Page
 
         $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
         $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
+
         $fields->addFieldsToTab(
             'Root.SubscriptionFeedback',
             [
@@ -520,6 +518,7 @@ class CampaignMonitorSignupPage extends Page
 
         $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
         $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
+
         $fields->addFieldsToTab(
             'Root.SubscriptionFeedback',
             [
@@ -625,6 +624,7 @@ class CampaignMonitorSignupPage extends Page
 
         $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
         $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
+
         $fields->addFieldsToTab(
             'Root.SubscriptionFeedback',
             [
@@ -730,6 +730,7 @@ class CampaignMonitorSignupPage extends Page
 
         $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
         $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
+
         $fields->addFieldsToTab(
             'Root.SubscriptionFeedback',
             [
@@ -1061,7 +1062,7 @@ class CampaignMonitorSignupPage extends Page
         // get grouip
         if ($this->GroupID) {
             $gp = $this->Group();
-            if (!($gp && $gp->exists())) {
+            if (!$gp || !$gp->exists()) {
                 $this->GroupID = 0;
                 $gp = null;
             }
