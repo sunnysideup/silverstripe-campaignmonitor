@@ -19,7 +19,7 @@ use Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage;
  * @property int $MemberID
  * @property int $ListID
  * @method \SilverStripe\Security\Member Member()
- * @method \Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage List()
+ * @method CampaignMonitorSignupPage List()
  */
 class CampaignMonitorSubscriptionLog extends DataObject
 {

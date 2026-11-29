@@ -223,6 +223,7 @@ class CampaignMonitorAPIConnectorTestController extends Controller
 
         echo '<h2>end of list tests</h2>';
         $this->index();
+        return null;
     }
 
     public function testcampaigns()
@@ -257,30 +258,33 @@ class CampaignMonitorAPIConnectorTestController extends Controller
 
         echo '<h3>creating a campaign without template</h3>';
         $obj = CampaignMonitorCampaign::create();
-        $randNumber = rand();
+        $randNumber = random_int(0, mt_getrandmax());
         $obj->Name = 'test only ' . $randNumber;
         $obj->Subject = 'test only ' . $randNumber;
         $obj->CreateAsTemplate = false;
         $obj->CreateFromWebsite = true;
         $obj->write();
+
         $this->api->getSummary($obj->CampaignID);
         echo '<h3>deleting campaign without template</h3>';
         $obj->delete();
 
         echo '<h3>creating a campaign with template</h3>';
         $obj = CampaignMonitorCampaign::create();
-        $randNumber = rand();
+        $randNumber = random_int(0, mt_getrandmax());
         $obj->Name = 'test only ' . $randNumber;
         $obj->Subject = 'test only ' . $randNumber;
         $obj->CreateAsTemplate = true;
         $obj->CreateFromWebsite = true;
         $obj->write();
+
         $this->api->getSummary($obj->TemplateID);
         echo '<h3>deleting campaign with template</h3>';
         $obj->delete();
 
         echo '<h2>end of campaign tests</h2>';
         $this->index();
+        return null;
     }
 
     public function testsubscribers()
@@ -402,6 +406,7 @@ class CampaignMonitorAPIConnectorTestController extends Controller
 
         echo '<h2>end of subscriber tests</h2>';
         $this->index();
+        return null;
     }
 
     protected function init()
@@ -415,7 +420,7 @@ class CampaignMonitorAPIConnectorTestController extends Controller
             user_error('To use the campaign monitor module you must set the basic authentication credentials such as CampaignMonitorAPIConnector.client_id');
         }
 
-        $this->egData['listTitle'] .= rand();
+        $this->egData['listTitle'] .= random_int(0, mt_getrandmax());
     }
 
     protected function setupTests()

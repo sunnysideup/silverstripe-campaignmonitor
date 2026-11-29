@@ -37,8 +37,8 @@ use Sunnysideup\CampaignMonitor\Traits\CampaignMonitorApiTrait;
  * @property string $Content
  * @property string $Hash
  * @property int $CampaignMonitorCampaignStyleID
- * @method \Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaignStyle CampaignMonitorCampaignStyle()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage[] Pages()
+ * @method CampaignMonitorCampaignStyle CampaignMonitorCampaignStyle()
+ * @method \SilverStripe\ORM\ManyManyList|CampaignMonitorSignupPage[] Pages()
  */
 class CampaignMonitorCampaign extends DataObject
 {

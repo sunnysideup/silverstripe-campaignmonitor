@@ -71,10 +71,10 @@ use Exception;
  * @property bool $SignInNewMemberOnRegistration
  * @property int $GroupID
  * @method \SilverStripe\Security\Group Group()
- * @method \SilverStripe\ORM\DataList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorSegment[] CampaignMonitorSegments()
- * @method \SilverStripe\ORM\DataList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorCustomField[] CampaignMonitorCustomFields()
- * @method \SilverStripe\ORM\DataList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorSubscriptionLog[] CampaignMonitorSubscriptionLogs()
- * @method \SilverStripe\ORM\ManyManyList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign[] CampaignMonitorCampaigns()
+ * @method \SilverStripe\ORM\DataList|CampaignMonitorSegment[] CampaignMonitorSegments()
+ * @method \SilverStripe\ORM\DataList|CampaignMonitorCustomField[] CampaignMonitorCustomFields()
+ * @method \SilverStripe\ORM\DataList|CampaignMonitorSubscriptionLog[] CampaignMonitorSubscriptionLogs()
+ * @method \SilverStripe\ORM\ManyManyList|CampaignMonitorCampaign[] CampaignMonitorCampaigns()
  */
 class CampaignMonitorSignupPage extends Page
 {
@@ -585,7 +585,7 @@ class CampaignMonitorSignupPage extends Page
         // get grouip
         if ($this->GroupID) {
             $gp = $this->Group();
-            if (!($gp && $gp->exists())) {
+            if (!$gp || !$gp->exists()) {
                 $this->GroupID = 0;
                 $gp = null;
             }
@@ -613,7 +613,7 @@ class CampaignMonitorSignupPage extends Page
             $gp->Title = (string) $title;
             try {
                 $gp->write();
-            } catch (Exception $e) {
+            } catch (Exception) {
             }
 
             if ($gp) {

@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\CampaignMonitor\Api;
 
+use RuntimeException;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
@@ -9,7 +10,6 @@ use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\HiddenField;
-use SilverStripe\Forms\OptionsetField;
 use SilverStripe\Forms\ReadonlyField;
 use SilverStripe\Security\Member;
 use Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage;
@@ -189,7 +189,7 @@ class CampaignMonitorSignupFieldProvider
                 $this->member->removeCampaignMonitorList($this->listPage->ListID);
             }
         } else {
-            user_error('Subscriber field missing', E_USER_ERROR);
+            throw new RuntimeException('Subscriber field missing');
         }
 
         return $typeOfAction;

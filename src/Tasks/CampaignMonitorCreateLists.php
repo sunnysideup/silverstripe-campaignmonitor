@@ -2,6 +2,9 @@
 
 namespace Sunnysideup\CampaignMonitor\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 use SilverStripe\Versioned\Versioned;
@@ -12,9 +15,9 @@ class CampaignMonitorCreateLists extends BuildTask
 {
     use CampaignMonitorApiTrait;
 
-    protected $title = 'Create Campaign Monitor Sign-up Pages';
+    protected string $title = 'Create Campaign Monitor Sign-up Pages';
 
-    protected $description = 'Goes through all the Campaign Monitor lists on Campaign Monitor and adds them to Silverstripe.';
+    protected static string $description = 'Goes through all the Campaign Monitor lists on Campaign Monitor and adds them to Silverstripe.';
 
     protected $enabled = true;
 
@@ -33,7 +36,7 @@ class CampaignMonitorCreateLists extends BuildTask
         return $this;
     }
 
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         if (false === self::$required_default_records_has_been_done) {
             self::$required_default_records_has_been_done = true;
@@ -69,6 +72,7 @@ class CampaignMonitorCreateLists extends BuildTask
                 }
             }
         }
+        return Command::SUCCESS;
     }
 
     /**
@@ -122,7 +126,7 @@ class CampaignMonitorCreateLists extends BuildTask
     {
         $className = $this->Config()->get('class_name_for_page');
         $page = $this->getCampaignMonitorPageForListId($listId);
-        if (! $page) {
+        if (!$page instanceof CampaignMonitorSignupPage) {
             $page = $className::create();
         }
 

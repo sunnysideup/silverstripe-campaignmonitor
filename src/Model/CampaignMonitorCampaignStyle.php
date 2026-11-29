@@ -18,7 +18,7 @@ use SilverStripe\View\ThemeResourceLoader;
  * @property string $Title
  * @property string $TemplateName
  * @property string $CSSFiles
- * @method \SilverStripe\ORM\DataList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign[] CampaignMonitorCampaigns()
+ * @method \SilverStripe\ORM\DataList|CampaignMonitorCampaign[] CampaignMonitorCampaigns()
  */
 class CampaignMonitorCampaignStyle extends DataObject
 {
@@ -78,7 +78,7 @@ class CampaignMonitorCampaignStyle extends DataObject
 
         $activeThemes = SSViewer::get_themes();
         foreach ($activeThemes as $activeTheme) {
-            if (false === strpos($activeTheme, '$')) {
+            if (!str_contains($activeTheme, '$')) {
                 $array[] = ThemeResourceLoader::inst()->getPath($activeTheme) . '/templates/Sunnysideup/CampaignMonitor/Email';
             }
         }
@@ -211,7 +211,7 @@ class CampaignMonitorCampaignStyle extends DataObject
             }
         }
 
-        if (! empty($templates)) {
+        if ($templates !== []) {
             $excludes = CampaignMonitorCampaignStyle::get()->exclude(['TemplateName' => $templates]);
             $obj = $excludes;
             foreach ($excludes as $exclude) {

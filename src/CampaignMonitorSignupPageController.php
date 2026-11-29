@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\CampaignMonitor;
 
+use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 use PageController;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTP;
@@ -13,7 +14,6 @@ use SilverStripe\Forms\EmailField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
-use SilverStripe\Forms\RequiredFields;
 use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DB;
@@ -26,14 +26,13 @@ use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
 use Sunnysideup\CampaignMonitor\Api\CampaignMonitorSignupFieldProvider;
 use Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign;
-use Sunnysideup\CampaignMonitor\Traits\CampaignMonitorApiTrait;
 
 /**
  * Class \Sunnysideup\CampaignMonitor\CampaignMonitorSignupPageController
  *
- * @property \Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage $dataRecord
- * @method \Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage data()
- * @mixin \Sunnysideup\CampaignMonitor\CampaignMonitorSignupPage
+ * @property CampaignMonitorSignupPage $dataRecord
+ * @method CampaignMonitorSignupPage data()
+ * @mixin CampaignMonitorSignupPage
  */
 class CampaignMonitorSignupPageController extends PageController
 {
@@ -142,7 +141,7 @@ class CampaignMonitorSignupPageController extends PageController
                 $requiredList = $this->getFieldsForSignupFormRequiredFields($member);
             }
 
-            $validator = new RequiredFields($requiredList);
+            $validator = new RequiredFieldsValidator($requiredList);
             $form = new Form($this, 'SignupForm', $fields, $actions, $validator);
             $data = $this->getRequest()->getSession()->get("FormData.{$form->getName()}.data");
             if ($data) {
@@ -699,7 +698,7 @@ class CampaignMonitorSignupPageController extends PageController
 
     protected function getFieldsForSignupForm(?Member $member): array
     {
-        if ($member) {
+        if ($member instanceof Member) {
             $memberId = $member->ID;
         } else {
             $memberId = 0;

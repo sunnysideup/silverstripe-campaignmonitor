@@ -2,7 +2,8 @@
 
 namespace Sunnysideup\CampaignMonitor\Api\Traits;
 
-use SilverStripe\Control\Email\Email;
+use CS_REST_Clients;
+use CS_REST_Subscribers;
 use SilverStripe\ORM\DataList;
 use SilverStripe\Security\Member;
 use Sunnysideup\CampaignMonitorApi\Api\CampaignMonitorAPIConnectorBase;
@@ -61,7 +62,7 @@ trait Subscribers
 
         //require_once '../../csrest_clients.php';
         require_once BASE_PATH . '/vendor/campaignmonitor/createsend-php/csrest_clients.php';
-        $wrap = new \CS_REST_Clients(
+        $wrap = new CS_REST_Clients(
             CampaignMonitorAPIConnectorBase::inst()->getClientId(),
             $this->getAuth()
         );
@@ -110,7 +111,7 @@ trait Subscribers
 
         //require_once '../../csrest_subscribers.php';
         require_once BASE_PATH . '/vendor/campaignmonitor/createsend-php/csrest_subscribers.php';
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $customFields = $this->cleanCustomFields($customFields);
         $request = [
             'EmailAddress' => $member->Email,
@@ -171,7 +172,7 @@ trait Subscribers
         $customFields = $this->cleanCustomFields($customFields);
         //require_once '../../csrest_subscribers.php';
         require_once BASE_PATH . '/vendor/campaignmonitor/createsend-php/csrest_subscribers.php';
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $result = $wrap->update(
             $oldEmailAddress,
             [
@@ -226,7 +227,7 @@ trait Subscribers
 
         //require_once '../../csrest_subscribers.php';
         require_once BASE_PATH . '/vendor/campaignmonitor/createsend-php/csrest_subscribers.php';
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $importArray = [];
         foreach ($membersSet as $member) {
             $customFieldsForMember = [];
@@ -277,7 +278,7 @@ trait Subscribers
             $member = $member->Email;
         }
 
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $result = $wrap->delete($member);
 
         return $this->returnResult(
@@ -305,7 +306,7 @@ trait Subscribers
             $member = $member->Email;
         }
 
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $result = $wrap->unsubscribe($member);
 
         return $this->returnResult(
@@ -441,7 +442,7 @@ trait Subscribers
         if (isset(self::$_get_subscriber[$key]) && $cacheIsOK) {
             //do nothing
         } else {
-            $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+            $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
             $result = $wrap->get($member);
             self::$_get_subscriber[$key] = $this->returnResult(
                 $result,
@@ -483,7 +484,7 @@ trait Subscribers
             $member = $member->Email;
         }
 
-        $wrap = new \CS_REST_Subscribers($listID, $this->getAuth());
+        $wrap = new CS_REST_Subscribers($listID, $this->getAuth());
         $result = $wrap->get_history($member);
 
         return $this->returnResult(

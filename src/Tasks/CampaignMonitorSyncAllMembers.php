@@ -2,6 +2,9 @@
 
 namespace Sunnysideup\CampaignMonitor\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\Email\Email;
 use SilverStripe\Core\Config\Config;
@@ -26,9 +29,9 @@ class CampaignMonitorSyncAllMembers extends BuildTask
 {
     use CampaignMonitorApiTrait;
 
-    protected $title = 'Export Newsletter to Campaign Monitor';
+    protected string $title = 'Export Newsletter to Campaign Monitor';
 
-    protected $description = 'Moves all the Members to campaign monitor';
+    protected static string $description = 'Moves all the Members to campaign monitor';
 
     /**
      * @var bool
@@ -62,7 +65,7 @@ class CampaignMonitorSyncAllMembers extends BuildTask
      */
     private static $mailing_list_id = '';
 
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         Environment::increaseTimeLimitTo(3600);
         Environment::increaseMemoryLimitTo('5120M');
@@ -72,11 +75,9 @@ class CampaignMonitorSyncAllMembers extends BuildTask
         DB::alteration_message('Number of active recipients already exported: ' . count($this->previouslyExported), 'created');
         DB::alteration_message('Number of recipients already unsubscribed: ' . count($this->previouslyUnsubscribedSubscribers), 'created');
         DB::alteration_message('Number of recipients already bounced: ' . count($this->previouslyBouncedSubscribers), 'created');
-
         if (Director::isLive()) {
             $this->debug = false;
         }
-
         if ($this->debug) {
             $limit = 20;
             $maxIterations = 20;
@@ -86,7 +87,6 @@ class CampaignMonitorSyncAllMembers extends BuildTask
             $maxIterations = 1000000;
             DB::alteration_message("Running in live mode going to check {$maxIterations} loops of {$limit} records.");
         }
-
         $customFields = [];
         $memberArray = [];
         $unsubscribeArray = [];
@@ -142,8 +142,8 @@ class CampaignMonitorSyncAllMembers extends BuildTask
         } else {
             DB::alteration_message('Api not enabled', 'deleted');
         }
-
         DB::alteration_message('<h1>== THE END ==</h1>');
+        return Command::SUCCESS;
     }
 
     /**

@@ -2,6 +2,9 @@
 
 namespace Sunnysideup\CampaignMonitor\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 use Sunnysideup\CampaignMonitor\Api\CampaignMonitorAPIConnector;
@@ -9,9 +12,9 @@ use Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign;
 
 class CampaignMonitorAddOldCampaigns extends BuildTask
 {
-    protected $title = 'Retrieves a list of campaigns from Campaign Monitor.';
+    protected string $title = 'Retrieves a list of campaigns from Campaign Monitor.';
 
-    protected $description = 'Retrieves a list of campaigns from Campaign Monitor for future display.';
+    protected static string $description = 'Retrieves a list of campaigns from Campaign Monitor for future display.';
 
     protected $verbose = true;
 
@@ -24,16 +27,14 @@ class CampaignMonitorAddOldCampaigns extends BuildTask
      * @param \SilverStripe\Control\HTTPRequest $request
      *                                                   standard method
      */
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $faultyOnes = CampaignMonitorCampaign::get()->where("(\"CampaignID\" = '' OR \"CampaignID\" IS NULL) AND (\"WebVersionURL\" IS NOT NULL && \"WebVersionURL\" <> '')");
         foreach ($faultyOnes as $faultyOne) {
             $faultyOne->delete();
         }
-
         $api = CampaignMonitorAPIConnector::create();
         $api->init();
-
         $campaigns = $api->getCampaigns();
         if (is_array($campaigns)) {
             foreach ($campaigns as $campaign) {
@@ -65,9 +66,9 @@ class CampaignMonitorAddOldCampaigns extends BuildTask
         } elseif ($this->verbose) {
             DB::alteration_message('there are no campaigns to be added', 'edited');
         }
-
         if ($this->verbose) {
             DB::alteration_message('<hr /><hr /><hr />Completed', 'edited');
         }
+        return Command::SUCCESS;
     }
 }

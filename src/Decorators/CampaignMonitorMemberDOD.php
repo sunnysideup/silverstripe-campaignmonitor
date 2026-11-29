@@ -2,14 +2,12 @@
 
 namespace Sunnysideup\CampaignMonitor\Decorators;
 
-use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Extension;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldConfig_RecordViewer;
-use SilverStripe\Forms\GridField\GridFieldConfig_RelationEditor;
 use SilverStripe\Forms\ReadonlyField;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Group;
 use SilverStripe\Versioned\Versioned;
@@ -21,11 +19,11 @@ use Sunnysideup\CampaignMonitor\Traits\CampaignMonitorApiTrait;
 /**
  * Class \Sunnysideup\CampaignMonitor\Decorators\CampaignMonitorMemberDOD
  *
- * @property \SilverStripe\Security\Member|\Sunnysideup\CampaignMonitor\Decorators\CampaignMonitorMemberDOD $owner
+ * @property \SilverStripe\Security\Member|CampaignMonitorMemberDOD $owner
  * @property string $CM_PermissionToTrack
- * @method \SilverStripe\ORM\DataList|\Sunnysideup\CampaignMonitor\Model\CampaignMonitorSubscriptionLog[] CampaignMonitorSubscriptionLogs()
+ * @method \SilverStripe\ORM\DataList|CampaignMonitorSubscriptionLog[] CampaignMonitorSubscriptionLogs()
  */
-class CampaignMonitorMemberDOD extends DataExtension
+class CampaignMonitorMemberDOD extends Extension
 {
     use CampaignMonitorApiTrait;
 
@@ -70,7 +68,7 @@ class CampaignMonitorMemberDOD extends DataExtension
         $fields->addFieldsToTab(
             'Root.Newsletter',
             [
-                DropdownField::create('CM_PermissionToTrack', 'Permission to track', singleton(__CLASS__)->owner->dbObject('CM_PermissionToTrack')->enumValues())->setDescription('For more info, please check <a href="https://help.campaignmonitor.com/permission-to-track" target="_blank">this page</a>.'),
+                DropdownField::create('CM_PermissionToTrack', 'Permission to track', singleton(self::class)->owner->dbObject('CM_PermissionToTrack')->enumValues())->setDescription('For more info, please check <a href="https://help.campaignmonitor.com/permission-to-track" target="_blank">this page</a>.'),
                 ReadonlyField::create(
                     'IsCampaignMonitorSubscriberNice',
                     'Has subcribed to any list - ever?',
