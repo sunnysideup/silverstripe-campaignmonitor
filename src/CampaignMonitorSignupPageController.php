@@ -9,7 +9,6 @@ use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTP;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\EmailField;
@@ -24,6 +23,7 @@ use SilverStripe\Security\IdentityStore;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\Security;
+use SilverStripe\Security\SecurityToken;
 use SilverStripe\View\Requirements;
 use Sunnysideup\CampaignMonitor\Api\CampaignMonitorSignupFieldProvider;
 use Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign;
@@ -192,7 +192,7 @@ class CampaignMonitorSignupPageController extends PageController
             if ($loggedInMember) {
                 $data['CampaignMonitorEmail'] = $loggedInMember->Email;
             } else {
-                $data['CampaignMonitorEmail'] = Convert::raw2sql($data['CampaignMonitorEmail']);
+                $data['CampaignMonitorEmail'] = is_string($data['CampaignMonitorEmail']) ? trim($data['CampaignMonitorEmail']) : '';
             }
 
             if (!filter_var($data['CampaignMonitorEmail'], FILTER_VALIDATE_EMAIL)) {
@@ -256,7 +256,9 @@ class CampaignMonitorSignupPageController extends PageController
                     return $this->redirectBack();
                 }
             } elseif ($submittedMember) {
-                if ($this->MustBeLoggedInToAddSubscription) {
+                // The email address has not been verified: if we let anyone edit or (un)subscribe an existing member
+                // then anybody can change the details of, and unsubscribe, a customer by typing in their email address.
+                if (! $this->config()->get('allow_to_add_to_existing_member_without_logging_in')) {
                     $form->sessionError(
                         _t(
                             'CAMPAIGNMONITORSIGNUPPAGE.EMAIL_EXISTS',
@@ -286,7 +288,7 @@ class CampaignMonitorSignupPageController extends PageController
                         $memberToEdit->CM_PermissionToTrack = isset($data['CampaignMonitor' . $field]) && $data['CampaignMonitor' . $field] ? 'Yes' : 'No';
                     } elseif ('Email' !== $field) {
                         if (!empty($data['CampaignMonitor' . $field])) {
-                            $memberToEdit->{$field} = Convert::raw2sql($data['CampaignMonitor' . $field]);
+                            $memberToEdit->{$field} = $data['CampaignMonitor' . $field];
                         }
                     }
                 }
@@ -393,12 +395,17 @@ class CampaignMonitorSignupPageController extends PageController
     {
         $data = $request->requestVars();
         if (isset($data['CampaignMonitorEmail'])) {
-            $email = Convert::raw2sql($data['CampaignMonitorEmail']);
-            if ($email) {
+            $email = trim((string) (is_array($data['CampaignMonitorEmail']) ? '' : $data['CampaignMonitorEmail']));
+            if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $this->memberDbValues['CampaignMonitorEmail'] = $email;
                 if (Director::is_ajax()) {
-                    if (!$this->addSubscriber($email)) {
-                        $this->getRequest()->getSession()->set('CampaignMonitorStartForm_AjaxResult_' . $this->ID, $data['CampaignMonitorEmail']);
+                    // this subscribes the email address straight away so it can only be done with a POST,
+                    // with a valid security token and a limited number of times per hour.
+                    if (! $request->isPOST() || ! SecurityToken::inst()->checkRequest($request) || ! $this->preloadEmailAttemptAllowed($request)) {
+                        return 'ERROR';
+                    }
+                    if (! $this->addSubscriber($email)) {
+                        $this->getRequest()->getSession()->set('CampaignMonitorStartForm_AjaxResult_' . $this->ID, $email);
 
                         return $this->RenderWith('Sunnysideup\CampaignMonitor\Includes\CampaignMonitorStartForm_AjaxResult');
                     }
@@ -417,6 +424,25 @@ class CampaignMonitorSignupPageController extends PageController
     }
 
     /**
+     * a visitor can only add a few email addresses per hour.
+     */
+    protected function preloadEmailAttemptAllowed(HTTPRequest $request): bool
+    {
+        $session = $request->getSession();
+        $key = 'CampaignMonitorPreloadEmailAttempts';
+        $attempts = $session->get($key);
+        $cutOff = time() - 3600;
+        $attempts = array_values(array_filter(is_array($attempts) ? $attempts : [], static fn ($time) => (int) $time > $cutOff));
+        if (count($attempts) >= 5) {
+            return false;
+        }
+        $attempts[] = time();
+        $session->set($key, $attempts);
+
+        return true;
+    }
+
+    /**
      * action to show one campaign...
      *
      * @param mixed $request
@@ -425,7 +451,8 @@ class CampaignMonitorSignupPageController extends PageController
     {
         $id = (int) $request->param('ID');
         // @var CampaignMonitorCampaign|null $this->campaign
-        $this->campaign = CampaignMonitorCampaign::get_by_id($id);
+        // only published (sent and not hidden) campaigns are public
+        $this->campaign = CampaignMonitorCampaign::get()->filter(['ID' => $id, 'Hide' => 0, 'HasBeenSent' => 1])->first();
         if (!$this->campaign) {
             return $this->httpError(404, _t('CAMPAIGNMONITORSIGNUPPAGE.CAMPAIGN_NOT_FOUND', 'Message not found.'));
         }
@@ -442,7 +469,8 @@ class CampaignMonitorSignupPageController extends PageController
     {
         $id = (int) $request->param('ID');
         // @var CampaignMonitorCampaign|null $this->campaign
-        $this->campaign = CampaignMonitorCampaign::get_by_id($id);
+        // only published (sent and not hidden) campaigns are public
+        $this->campaign = CampaignMonitorCampaign::get()->filter(['ID' => $id, 'Hide' => 0, 'HasBeenSent' => 1])->first();
         if (!$this->campaign) {
             return $this->httpError(404, _t('CAMPAIGNMONITORSIGNUPPAGE.CAMPAIGN_NOT_FOUND', 'Message not found.'));
         }
@@ -802,5 +830,10 @@ class CampaignMonitorSignupPageController extends PageController
             );
 
 javascript;
+    }
+
+    public function canCachePage(): bool
+    {
+        return false;
     }
 }
