@@ -17,6 +17,7 @@
         }
     ],
     "require": {
+        "php": "^8.3",
         "undefinedoffset/sortablegridfield": "^3.0",
         "silverstripe/recipe-cms": "^6.0",
         "sunnysideup/campaignmonitor-api": "dev-main"

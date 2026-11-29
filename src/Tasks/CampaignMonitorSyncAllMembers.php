@@ -34,8 +34,6 @@ class CampaignMonitorSyncAllMembers extends BuildTask
 
     protected static string $commandName = 'campaignmonitor:sync-all-members';
 
-    private static $segment = 'CampaignMonitorSyncAllMembers';
-
     /**
      * @var bool
      */

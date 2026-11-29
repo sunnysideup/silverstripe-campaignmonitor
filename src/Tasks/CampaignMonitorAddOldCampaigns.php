@@ -5,9 +5,7 @@ namespace Sunnysideup\CampaignMonitor\Tasks;
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Command\Command;
-use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Dev\BuildTask;
-use SilverStripe\ORM\DB;
 use Sunnysideup\CampaignMonitor\Api\CampaignMonitorAPIConnector;
 use Sunnysideup\CampaignMonitor\Model\CampaignMonitorCampaign;
 
@@ -18,8 +16,6 @@ class CampaignMonitorAddOldCampaigns extends BuildTask
     protected static string $description = 'Retrieves a list of campaigns from Campaign Monitor for future display.';
 
     protected static string $commandName = 'campaignmonitor:add-old-campaigns';
-
-    private static $segment = 'CampaignMonitorAddOldCampaigns';
 
     protected $verbose = true;
 

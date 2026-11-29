@@ -826,49 +826,6 @@ class CampaignMonitorSignupPage extends Page
         return $fields;
     }
 
-        $testControllerLink = Injector::inst()->get(CampaignMonitorAPIConnectorTestController::class)->Link();
-        $campaignExample = CampaignMonitorCampaign::get()->Last();
-        if ($campaignExample && $campaignExample->CampaignID) {
-            $campaignExampleLink = $this->Link('viewcampaign/' . $campaignExample->CampaignID);
-        } else {
-            $campaignExampleLink = 'error-not-available';
-        }
-
-        if ($this->ID) {
-            $config = GridFieldConfig_RelationEditor::create();
-            $campaignField = GridField::create('CampaignList', 'Campaigns', $this->CampaignMonitorCampaigns(), $config);
-        } else {
-            $campaignField = HiddenField::create('CampaignList');
-        }
-
-        $gridFieldTemplatesAvailable = GridField::create('TemplatesAvailable', 'Templates Available', CampaignMonitorCampaignStyle::get(), GridFieldConfig_RecordEditor::create());
-        $gridFieldTemplatesAvailable->setDescription('Ask your developer on how to add more templates');
-
-        $fields->addFieldToTab(
-            'Root.SubscriptionFeedback',
-            TabSet::create('AlternativeContentSubHeader', Tab::create('ThankYou', TextField::create('ThankYouTitle', 'Title'), TextField::create('ThankYouMenuTitle', 'Menu Title'), HTMLEditorField::create('ThankYouMessage', 'Thank you message after submitting form')), Tab::create('SadToSeeYouGo', TextField::create('SadToSeeYouGoTitle', 'Title'), TextField::create('SadToSeeYouGoMenuTitle', 'Menu Title'), HTMLEditorField::create('SadToSeeYouGoMessage', 'Sad to see you  go message after submitting form')), Tab::create('Updating Subscription', LiteralField::create('ConfirmExplanation', '<p>Thank you for updating your subscription</p>'), TextField::create('ConfirmTitle', 'Title'), TextField::create('ConfirmMenuTitle', 'Menu Title'), HTMLEditorField::create('ConfirmMessage', 'Message (e.g. thank you for confirming)')))
-        );
-
-        $fields->addFieldToTab(
-            'Root.Newsletters',
-            TabSet::create('Options', Tab::create('MainSettings', LiteralField::create('ListIDExplanation', '<p>Each sign-up page needs to be associated with a campaign monitor subscription list.</p>'), DropdownField::create('ListID', 'Related List from Campaign Monitor (*)', [0 => '-- please select --'] + $this->makeDropdownListFromLists()), ReadonlyField::create('ListIDNice', 'List ID', $this->ListID), CheckboxField::create('SignInNewMemberOnRegistration', 'Sign-in newly created user on registration?'), CheckboxField::create('MustBeLoggedInToEditSubscription', 'User must be logged in to edit their registations?'), CheckboxField::create('MakeAllFieldsRequired', 'Make all fields mandatory (except consent field)'), CheckboxField::create('ShowListNameInSubscribeToField', 'Show name of the list in the subscribe to field?'), CheckboxField::create('AllowUnsubscribeInForm', 'Allow unsubscribe in form?'), CheckboxField::create('ShowFirstNameFieldInForm', 'Show First Name Field in form?'), CheckboxField::create('ShowSurnameFieldInForm', 'Show Surname Field in form?'), CheckboxField::create('ShowPermissionToTrackFieldInForm', 'Show Consent checkbox?')->setDescription('if the Consent checkbox is not shown in the sign-up form - <i>Permission to track</i> for each new subscriber set to <b>Unknown (Unchanged)</b> by default. For more info, please check <a href="https://help.campaignmonitor.com/permission-to-track" target="_blank">this page</a>.'), HTMLEditorField::create('PermissionToTrackLabelField', 'Consent label')->setRows(2)->setDescription('HTML restriction: only link tag <b>&lt;a&gt;</b> allowed to be used in this field'), CheckboxField::create('ShowAllNewsletterForSigningUp', 'Allow users to sign up to all lists'), CheckboxField::create('CloseSubscriptions', 'Close subscription')), Tab::create('StartForm', LiteralField::create('StartFormExplanation', 'A start form is a form where people are just required to enter their email address and nothing else.  After completion they go through to another page (the actual CampaignMonitorSignupPage) to complete all the details.'), TextField::create('SignUpHeader', 'Sign up header (e.g. sign up now)'), HTMLEditorField::create('SignUpIntro', 'Sign up form intro (e.g. sign up for our monthly newsletter ...'), TextField::create('SignUpButtonLabel', 'Sign up button label for start form (e.g. register now)')), Tab::create('Campaigns', LiteralField::create('CreateNewCampaign', '<p>To create a new mail out go to <a href="' . Config::inst()->get(CampaignMonitorAPIConnector::class, 'campaign_monitor_url') . '">Campaign Monitor</a> site.</p>'), CheckboxField::create('ShowOldNewsletters', 'Show old newsletters? Set to "NO" to remove all old newsletters links to this page. Set to "YES" to retrieve all old newsletters.'), LiteralField::create('CampaignExplanation', '<h3>Unfortunately, newsletter lists are not automatically linked to individual newsletters, you can link them here...</h3>'), CheckboxSetField::create('CampaignMonitorCampaigns', 'Newsletters shown', CampaignMonitorCampaign::get()->filter(['HasBeenSent' => 1])->limit(500)->map()->toArray()), $campaignField, $gridFieldTemplatesAvailable, LiteralField::create('MyCampaignReset', '<h3><a href="' . $this->Link('resetoldcampaigns') . '">Delete All Campaigns from Website</a></h3>'), LiteralField::create('MyCampaignInfo', '<h3>You can also view individual campaigns - here is <a href="' . $campaignExampleLink . '">an example</a></h3>')), Tab::create('Segments', GridField::create('Segments', 'Segments', $this->CampaignMonitorSegments(), GridFieldConfig_RecordViewer::create())), Tab::create('CustomFields', GridField::create('CustomFields', 'Custom Fields', $this->CampaignMonitorCustomFields(), GridFieldConfig_RecordViewer::create()
-                ->addComponent(GridFieldSortableRows::create('SortOrder')))), Tab::create('Advanced', LiteralField::create('GroupLink', $groupLink), LiteralField::create('MyControllerTest', '<h3><a href="' . $testControllerLink . '">Test Connections</a></h3>'), LiteralField::create('MyStats', '<h3><a href="' . $this->Link('stats') . '">Stats and Debug information</a></h3>'), LiteralField::create('MyCampaignReset', '<h3><a href="' . $this->Link('resetoldcampaigns') . '">Delete All Campaigns from Website</a></h3>'), LiteralField::create('MyCampaignInfo', '<h3>You can also view individual campaigns - here is <a href="' . $campaignExampleLink . '">an example</a></h3>')))
-        );
-        if (false === $this->HasCampaigns()) {
-            $fields->removeByName([
-                'MyCampaignReset',
-                'MyCampaignInfo',
-                'Campaigns',
-            ]);
-        }
-
-        if (!Config::inst()->get(CampaignMonitorAPIConnector::class, 'campaign_monitor_url')) {
-            $fields->removeByName('CreateNewCampaign');
-        }
-
-        return $fields;
-    }
-
     public function HasCampaigns(): bool
     {
         return CampaignMonitorCampaign::get()->filter(['HasBeenSent' => true])->exists();

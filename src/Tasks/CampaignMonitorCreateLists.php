@@ -21,8 +21,6 @@ class CampaignMonitorCreateLists extends BuildTask
 
     protected static string $commandName = 'campaignmonitor:create-lists';
 
-    private static $segment = 'CampaignMonitorCreateLists';
-
     /**
      * @config
      */
